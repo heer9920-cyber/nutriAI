@@ -1,0 +1,27 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Large files and datasets
+*.csv
+*.mp4
+# (Keep frontend/bg_video.mp4 if you want, but ignoring large mp4 files is typical. Let's keep it commented if the user needs them, or let's not ignore mp4 if they want the bg video. Let's just ignore large csv files)
+# archive (2)/
+
+# OS Metadata
+.DS_Store
+Thumbs.db

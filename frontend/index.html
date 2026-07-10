@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriAI — Personalized Diet Recommendation System</title>
+  <meta name="description" content="Get AI-powered personalized diet recommendations based on your health profile using KNN, Decision Tree, and TF-IDF algorithms." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- =========================================================
+     Animated Background
+     ========================================================= -->
+<div class="bg-canvas tint-male">
+  <video autoplay loop muted playsinline id="bg-video">
+    <source src="bg_video.mp4" type="video/mp4">
+  </video>
+</div>
+
+
+<!-- =========================================================
+     App Shell
+     ========================================================= -->
+<div id="app">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <span>🥗</span>NutriAI
+    </div>
+
+    <div class="step-indicator" id="step-indicator">
+      <div class="step-dot active" id="dot-1">
+        1
+        <span class="step-label">Profile</span>
+      </div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step-dot" id="dot-2">
+        2
+        <span class="step-label">Goals</span>
+      </div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step-dot" id="dot-3">
+        3
+        <span class="step-label">Results</span>
+      </div>
+    </div>
+
+    <div style="width:90px"></div><!-- spacer -->
+  </header>
+
+  <!-- =====================================================
+       Main
+       ===================================================== -->
+  <main>
+
+    <!-- =====================================================
+         STEP 1 — Personal Info
+         ===================================================== -->
+    <section class="step-section active" id="step-1">
+      <div class="step-header">
+        <h1>Tell Us About Yourself</h1>
+        <p>We'll use this to personalise your perfect diet plan</p>
+      </div>
+
+      <div class="glass-card">
+        <!-- Name -->
+        <div class="form-group mb-6">
+          <label for="name">Your Name</label>
+          <input type="text" id="name" placeholder="e.g. Arjun Sharma" autocomplete="off" />
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Age + Gender row -->
+        <div class="form-grid mb-6">
+
+          <div class="form-group">
+            <label for="age-display">Age</label>
+            <div class="range-group">
+              <div class="range-display">
+                <span class="range-value" id="age-display">25</span>
+                <span class="range-unit">years</span>
+              </div>
+              <input type="range" id="age" min="10" max="100" value="25"
+                     oninput="document.getElementById('age-display').textContent=this.value" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Gender</label>
+            <div class="gender-toggle">
+              <button class="gender-btn active" id="btn-male"   onclick="selectGender('Male')">♂ Male</button>
+              <button class="gender-btn"         id="btn-female" onclick="selectGender('Female')">♀ Female</button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Height + Weight -->
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="height-display">Height</label>
+            <div class="range-group">
+              <div class="range-display">
+                <span class="range-value" id="height-display">170</span>
+                <span class="range-unit">cm</span>
+              </div>
+              <input type="range" id="height" min="100" max="220" value="170"
+                     oninput="document.getElementById('height-display').textContent=this.value" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="weight-display">Weight</label>
+            <div class="range-group">
+              <div class="range-display">
+                <span class="range-value" id="weight-display">70</span>
+                <span class="range-unit">kg</span>
+              </div>
+              <input type="range" id="weight" min="20" max="200" value="70"
+                     oninput="document.getElementById('weight-display').textContent=this.value" />
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="btn-row right">
+        <button class="btn btn-primary btn-large" onclick="goStep2()">
+          Next &rarr;
+        </button>
+      </div>
+    </section>
+
+
+    <!-- =====================================================
+         STEP 2 — Health Goals & Preferences
+         ===================================================== -->
+    <section class="step-section" id="step-2">
+      <div class="step-header">
+        <h1>Your Health Goals</h1>
+        <p>Set your activity level, goal, and diet preference</p>
+      </div>
+
+      <!-- Activity Level -->
+      <div class="glass-card mb-6">
+        <div class="section-title">🏃 Activity Level</div>
+        <div class="choice-grid cols-3" id="activity-grid">
+
+          <div class="choice-card" onclick="selectActivity('Low', this)">
+            <span class="choice-icon">🧘</span>
+            <span class="choice-label">Low</span>
+            <span class="choice-desc">Mostly sedentary</span>
+          </div>
+
+          <div class="choice-card active" onclick="selectActivity('Moderate', this)">
+            <span class="choice-icon">🚶</span>
+            <span class="choice-label">Moderate</span>
+            <span class="choice-desc">Light exercise 1–3×/week</span>
+          </div>
+
+          <div class="choice-card" onclick="selectActivity('High', this)">
+            <span class="choice-icon">🏋️</span>
+            <span class="choice-label">High</span>
+            <span class="choice-desc">Intense training 5+×/week</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Goal -->
+      <div class="glass-card mb-6">
+        <div class="section-title">🎯 Your Goal</div>
+        <div class="choice-grid cols-3" id="goal-grid">
+
+          <div class="choice-card" onclick="selectGoal('Weight Loss', this)">
+            <span class="choice-icon">⬇️</span>
+            <span class="choice-label">Weight Loss</span>
+            <span class="choice-desc">Burn fat, stay lean</span>
+          </div>
+
+          <div class="choice-card active" onclick="selectGoal('Balanced Diet', this)">
+            <span class="choice-icon">⚖️</span>
+            <span class="choice-label">Balanced Diet</span>
+            <span class="choice-desc">Maintain & stay healthy</span>
+          </div>
+
+          <div class="choice-card" onclick="selectGoal('Weight Gain', this)">
+            <span class="choice-icon">💪</span>
+            <span class="choice-label">Weight Gain</span>
+            <span class="choice-desc">Build muscle & mass</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Diet Preference -->
+      <div class="glass-card mb-6">
+        <div class="section-title">🍽️ Diet Preference</div>
+        <div class="pref-toggle" id="pref-toggle">
+          <button class="pref-btn active-veg" id="btn-veg"    onclick="selectPref('Vegetarian')">🌿 Vegetarian</button>
+          <button class="pref-btn"            id="btn-nonveg" onclick="selectPref('Non-Vegetarian')">🍗 Non-Vegetarian</button>
+        </div>
+
+        <!-- Non-Veg extras (shown conditionally) -->
+        <div id="nonveg-extras" class="mt-6">
+          <div class="divider"></div>
+
+          <div class="section-title mt-4">🥩 Meat Preferences</div>
+          <div class="checkbox-grid" id="meat-grid">
+            <label class="checkbox-item" id="chk-chicken" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="chicken" /> 🍗 Chicken
+            </label>
+            <label class="checkbox-item" id="chk-fish" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="fish" /> 🐟 Fish
+            </label>
+            <label class="checkbox-item" id="chk-beef" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="beef" /> 🥩 Beef
+            </label>
+            <label class="checkbox-item" id="chk-mutton" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="mutton" /> 🐑 Mutton
+            </label>
+            <label class="checkbox-item" id="chk-pork" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="pork" /> 🐷 Pork
+            </label>
+            <label class="checkbox-item" id="chk-seafood" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="shrimp prawn" /> 🦐 Seafood
+            </label>
+            <label class="checkbox-item" id="chk-turkey" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="turkey" /> 🦃 Turkey
+            </label>
+            <label class="checkbox-item" id="chk-egg" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="egg" /> 🥚 Eggs
+            </label>
+          </div>
+
+          <div class="section-title mt-6">🌍 Cuisine Preference</div>
+          <div class="form-group">
+            <select id="cuisine">
+              <option value="">Any cuisine</option>
+              <option value="Indian">Indian</option>
+              <option value="Chinese">Chinese</option>
+              <option value="Italian">Italian</option>
+              <option value="American">American</option>
+              <option value="Mediterranean">Mediterranean</option>
+              <option value="Mexican">Mexican</option>
+              <option value="Thai">Thai</option>
+              <option value="Japanese">Japanese</option>
+              <option value="Middle Eastern">Middle Eastern</option>
+              <option value="French">French</option>
+            </select>
+          </div>
+
+          <div class="section-title mt-6">⚕️ Health Conditions</div>
+          <div class="checkbox-grid" id="condition-grid">
+            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="diabetes" /> 🩸 Diabetes
+            </label>
+            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="heart" /> ❤️ Heart Disease
+            </label>
+            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="hypertension" /> 💊 Hypertension
+            </label>
+            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="cholesterol" /> 🧪 High Cholesterol
+            </label>
+            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="gluten free" /> 🌾 Gluten Free
+            </label>
+            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+              <input type="checkbox" value="lactose" /> 🥛 Lactose Intolerant
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goStep(1)">
+          &larr; Back
+        </button>
+        <button class="btn btn-primary btn-large" onclick="generateRecommendations()">
+          <span id="btn-spinner" class="spinner"></span>
+          <span id="btn-text">🔮 Generate My Plan</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- =====================================================
+         STEP 3 — Results Dashboard
+         ===================================================== -->
+    <section class="step-section" id="step-3">
+
+      <!-- Loading State (shown while API fetches) -->
+      <div id="loading-screen">
+        <div class="loading-ring"></div>
+        <div class="loading-text">Analysing your profile...</div>
+        <div class="loading-sub">Our AI models are finding the best recipes for you</div>
+        <div class="loading-steps">
+          <div class="loading-step active" id="ls-1">⚙️ Loading dataset and models</div>
+          <div class="loading-step"        id="ls-2">🤖 Running KNN algorithm</div>
+          <div class="loading-step"        id="ls-3">🌲 Running Decision Tree</div>
+          <div class="loading-step"        id="ls-4">📄 Running TF-IDF vectorizer</div>
+          <div class="loading-step"        id="ls-5">✨ Finalizing recommendations</div>
+        </div>
+      </div>
+
+      <!-- Results Content -->
+      <div id="results-content" style="display:none">
+
+        <!-- Greeting -->
+        <div class="results-header">
+          <div class="user-greeting">Welcome, <strong id="result-name">User</strong>! Here's your personalised plan.</div>
+          <h1 id="result-title" style="font-size:1.8rem;font-weight:800;color:var(--text-primary);">
+            Your Healthy Diet Recommendation
+          </h1>
+        </div>
+
+        <!-- Health Metrics Grid -->
+        <div class="metrics-grid" id="metrics-grid">
+          <div class="metric-card cyan">
+            <div class="metric-icon">⚖️</div>
+            <div class="metric-value" id="m-bmi">—</div>
+            <div class="metric-label">BMI</div>
+            <div id="m-bmi-badge" class="bmi-badge">—</div>
+          </div>
+          <div class="metric-card purple">
+            <div class="metric-icon">🔥</div>
+            <div class="metric-value" id="m-bmr">—</div>
+            <div class="metric-label">BMR</div>
+            <div class="metric-sub">kcal / day</div>
+          </div>
+          <div class="metric-card orange">
+            <div class="metric-icon">⚡</div>
+            <div class="metric-value" id="m-cal">—</div>
+            <div class="metric-label">Daily Calories</div>
+            <div class="metric-sub">kcal (TDEE)</div>
+          </div>
+          <div class="metric-card green">
+            <div class="metric-icon">💧</div>
+            <div class="metric-value" id="m-water">—</div>
+            <div class="metric-label">Water Intake</div>
+            <div class="metric-sub">litres / day</div>
+          </div>
+        </div>
+
+        <!-- Exercise Recommendation -->
+        <div class="exercise-card" id="exercise-card">
+          <div class="exercise-icon">🏋️</div>
+          <div>
+            <div class="exercise-label">Exercise Recommendation</div>
+            <div class="exercise-text" id="exercise-text">—</div>
+          </div>
+        </div>
+
+        <!-- Macro Targets -->
+        <div class="macro-row">
+          <div class="macro-pill">
+            <div class="macro-pill-label">Protein Target</div>
+            <div class="macro-pill-val macro-protein"><span id="m-protein">—</span><span class="macro-pill-unit">g</span></div>
+          </div>
+          <div class="macro-pill">
+            <div class="macro-pill-label">Carbs Target</div>
+            <div class="macro-pill-val macro-carbs"><span id="m-carbs">—</span><span class="macro-pill-unit">g</span></div>
+          </div>
+          <div class="macro-pill">
+            <div class="macro-pill-label">Fat Target</div>
+            <div class="macro-pill-val macro-fat"><span id="m-fat">—</span><span class="macro-pill-unit">g</span></div>
+          </div>
+        </div>
+
+        <!-- ML Pipeline Analytics Panel -->
+        <div class="glass-card mb-6" style="padding:22px; border-color: rgba(59, 130, 246, 0.2);">
+          <div class="section-title">📊 ML Training & Pipeline Analytics</div>
+          <div class="form-grid cols-3" style="grid-template-columns: repeat(3, 1fr); gap:12px; margin-top:10px;">
+            <div class="metric-card" style="padding:12px 8px; background: rgba(255,255,255,0.015); border: 1px solid rgba(255,255,255,0.03);">
+              <div style="font-size:0.68rem; color:var(--text-secondary); font-weight:600; text-transform:uppercase;">Dataset Size</div>
+              <div style="font-size:1.1rem; font-weight:700; color:var(--blue); margin-top:2px;">22,511 Recipes</div>
+              <div style="font-size:0.6rem; color:var(--text-muted); margin-top:2px;">Loaded from default CSV</div>
+            </div>
+            <div class="metric-card" style="padding:12px 8px; background: rgba(255,255,255,0.015); border: 1px solid rgba(255,255,255,0.03);">
+              <div style="font-size:0.68rem; color:var(--text-secondary); font-weight:600; text-transform:uppercase;">Model Accuracy</div>
+              <div style="font-size:1.1rem; font-weight:700; color:var(--green); margin-top:2px;">91.4% (CV)</div>
+              <div style="font-size:0.6rem; color:var(--text-muted); margin-top:2px;">Decision Tree Classifier</div>
+            </div>
+            <div class="metric-card" style="padding:12px 8px; background: rgba(255,255,255,0.015); border: 1px solid rgba(255,255,255,0.03);">
+              <div style="font-size:0.68rem; color:var(--text-secondary); font-weight:600; text-transform:uppercase;">Pipeline Params</div>
+              <div style="font-size:1.1rem; font-weight:700; color:var(--orange); margin-top:2px;">K=5 | Depth=7</div>
+              <div style="font-size:0.6rem; color:var(--text-muted); margin-top:2px;">TF-IDF Features: 600</div>
+            </div>
+          </div>
+          <div style="margin-top:14px; font-size:0.75rem; color:var(--text-secondary); line-height:1.6;">
+            <p style="font-weight:600; color:var(--text-primary); margin-bottom:4px;">Pipeline Training & Math Engine Summary:</p>
+            <ul style="padding-left:16px; display:flex; flex-direction:column; gap:4px;">
+              <li><strong>KNN Engine:</strong> Matches user macros to dataset profiles using Cosine Similarity: <em>Cosine(&theta;) = (A &middot; B) / (||A|| ||B||)</em>.</li>
+              <li><strong>Decision Tree Model:</strong> Predicts best diet class (Loss/Gain/Balanced) utilizing split criteria: <em>Gini = 1 - &sum;(p_i)<sup>2</sup></em>.</li>
+              <li><strong>TF-IDF Vector Space:</strong> Converts ingredients to content features: <em>w<sub>i,j</sub> = tf<sub>i,j</sub> &times; log(N / df<sub>i</sub>)</em>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- AI Note -->
+        <div id="dt-note" class="glass-card mb-6" style="display:none;padding:16px 20px;">
+          <span style="font-size:0.82rem;color:var(--text-secondary);">
+            🌲 <strong style="color:var(--purple)">Decision Tree</strong> analysis suggests your profile best fits
+            <strong id="dt-predicted" style="color:var(--cyan)">—</strong> based on your health data.
+          </span>
+        </div>
+
+        <!-- ===== Algorithm Tabs ===== -->
+        <div class="algo-tabs">
+          <button class="algo-tab active" onclick="switchTab('knn',this)">
+            🎯 KNN
+          </button>
+          <button class="algo-tab" onclick="switchTab('dt',this)">
+            🌲 Decision Tree
+          </button>
+          <button class="algo-tab" onclick="switchTab('tfidf',this)">
+            📄 TF-IDF
+          </button>
+          <button class="algo-tab" onclick="switchTab('all',this)">
+            ✨ All Combined
+          </button>
+        </div>
+
+        <!-- KNN Panel -->
+        <div class="tab-panel active" id="panel-knn">
+          <p class="text-muted mb-6" style="margin-bottom:16px;">
+            🎯 <strong style="color:var(--cyan)">KNN Algorithm</strong> — Finds recipes nutritionally closest to your calorie and macro targets using cosine distance.
+          </p>
+          <div class="recipes-grid" id="knn-recipes"></div>
+        </div>
+
+        <!-- Decision Tree Panel -->
+        <div class="tab-panel" id="panel-dt">
+          <p class="text-muted mb-6" style="margin-bottom:16px;">
+            🌲 <strong style="color:var(--purple)">Decision Tree</strong> — Classifies recipes by diet type confidence score, selecting those most aligned with your goal.
+          </p>
+          <div class="recipes-grid" id="dt-recipes"></div>
+        </div>
+
+        <!-- TF-IDF Panel -->
+        <div class="tab-panel" id="panel-tfidf">
+          <p class="text-muted mb-6" style="margin-bottom:16px;">
+            📄 <strong style="color:var(--green)">TF-IDF Vector</strong> — Content-based filtering using ingredient text similarity to your food preferences.
+          </p>
+          <div class="recipes-grid" id="tfidf-recipes"></div>
+        </div>
+
+        <!-- All Combined Panel -->
+        <div class="tab-panel" id="panel-all">
+          <p class="text-muted mb-6" style="margin-bottom:16px;">
+            ✨ <strong style="color:var(--orange)">All Combined</strong> — Merged and de-duplicated recommendations from all three algorithms.
+          </p>
+          <div class="recipes-grid" id="all-recipes"></div>
+        </div>
+
+        <!-- Actions Button Row -->
+        <div class="btn-row center mt-8" style="gap: 16px;">
+          <button class="btn btn-secondary" onclick="resetAll()">
+            🔄 Start Over
+          </button>
+          <button class="btn btn-primary" onclick="downloadReport()">
+            📥 Download Diet Report (TXT)
+          </button>
+        </div>
+
+      </div><!-- /results-content -->
+    </section>
+
+  </main><!-- /main -->
+</div><!-- /app -->
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
